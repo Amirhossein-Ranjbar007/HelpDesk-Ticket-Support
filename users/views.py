@@ -11,6 +11,7 @@ from services.utils import send_sms, verify_otp
 from django.contrib.auth.hashers import make_password
 import secrets
 from django.contrib.auth.password_validation import validate_password
+from services.jwt import get_tokens_for_user
 
 
 class RegisterView(APIView):
@@ -96,7 +97,11 @@ class VerifyLoginView(APIView):
         if not verify_otp(phone, data['otp_code']):
             return Response({'error':'Invalide or expired OTP!'}, status=status.HTTP_404_NOT_FOUND)
 
-        #jwt
+        user = User.objects.filter(phone=data['phone'])
+
+        token = get_tokens_for_user(user)
+
+        return Response({'message': 'user logged in successfully!', 'token': token}, status=status.HTTP_200_OK)
 
 
 

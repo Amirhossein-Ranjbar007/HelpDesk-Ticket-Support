@@ -7,7 +7,7 @@ from django.contrib.auth import authenticate
 class RgeisterationSerializer(serializers.Serializer):
 
 
-    phone = serializers.CharField(max_lenght=11, required=True)
+    phone = serializers.CharField(max_length=11, required=True)
     username = serializers.CharField(max_length=30, required=True)
     password = serializers.CharField(required=True)
     confirmed_password = serializers.CharField(required=True)
@@ -41,7 +41,7 @@ class RgeisterationSerializer(serializers.Serializer):
 
 class VerifyRegisteratonSerializer(serializers.Serializer):
 
-    otp_code = serializers.CharField(max_lenght=6, required=True)
+    otp_code = serializers.CharField(max_length=6, required=True)
 
 
 
@@ -87,7 +87,7 @@ class OtpLoginVerifySerializer(serializers.Serializer):
 
 class ForgotPasswordSerializer(serializers.Serializer):
         
-    phone = serializers.charfield(max_length=11, required=True)
+    phone = serializers.CharField(max_length=11, required=True)
 
 
 
