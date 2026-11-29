@@ -109,3 +109,11 @@ class ResetPasswordSerializer(serializers.Serializer):
     def validate(self, data):
         if data['new_password'] != data['confirme_new_password']:
             raise serializers.ValidationError('passwords are not match!')
+
+
+
+
+class LogoutSerializer(serializers.Serializer):
+
+    refresh_token = serializers.CharField()
+    

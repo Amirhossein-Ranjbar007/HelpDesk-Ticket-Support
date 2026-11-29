@@ -4,7 +4,7 @@ from rest_framework import status
 from .models import User
 from .serializers import (RgeisterationSerializer,VerifyRegisteratonSerializer,OtpLoginSerializer,
     OtpLoginVerifySerializer, ForgotPasswordSerializer, VerifyForgotPasswordSerilizer,
-    ResetPasswordSerializer)
+    ResetPasswordSerializer, LogoutSerializer)
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.core.cache import cache
 from services.utils import send_sms, verify_otp
@@ -12,6 +12,8 @@ from django.contrib.auth.hashers import make_password
 import secrets
 from django.contrib.auth.password_validation import validate_password
 from services.jwt import get_tokens_for_user
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
 
 
 class RegisterView(APIView):
@@ -163,8 +165,24 @@ class ResetPasswordView(APIView):
 
 
 
+class LogoutView(APIView):
+    permission_classes = [IsAuthenticated]
 
+    def post(self, request):
 
+        serializer = LogoutSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        data = serializer._validated_data
+
+        try:
+            refresh_token = RefreshToken(data['refresh_token'])
+            refresh_token.blacklist()
+
+            return Response({'message': 'user logged out successfully!'}, status=status.HTTP_200_OK)
+
+        except TokenError:
+            return Response({"error": 'Invalid or expired token!'}, status=status.HTTP_404_NOT_FOUND)
 
 
 
