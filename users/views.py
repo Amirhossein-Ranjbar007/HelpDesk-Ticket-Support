@@ -15,6 +15,8 @@ from services.jwt import get_tokens_for_user
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework.generics import RetrieveAPIView, UpdateAPIView
+from .throttlers import ProfileViewThrottle,UpdateProfileThrottle,ChangePasswordThrottle
+from rest_framework.throttling import AnonRateThrottle,UserRateThrottle
 
 
 class RegisterView(APIView):
@@ -73,6 +75,9 @@ class VerifyRegisterView(APIView):
 
 class LoginView(APIView):
 
+    permission_classes=[AllowAny]
+    throttle_classes = [UserRateThrottle,AnonRateThrottle]
+
     def post(self, request):
 
         serializer = OtpLoginSerializer(data=request.data, context={'request':request})
@@ -89,6 +94,9 @@ class LoginView(APIView):
 
 class VerifyLoginView(APIView):
 
+    permission_classes=[AllowAny]
+    throttle_classes = [UserRateThrottle,AnonRateThrottle]
+    
     def post(self, request):
 
         serializer = OtpLoginVerifySerializer(data=request.data)
@@ -110,6 +118,8 @@ class VerifyLoginView(APIView):
 
 class ForgotPasswordView(APIView):
 
+    throttle_classes = [ChangePasswordThrottle]
+
     def post(self, request):
 
         serializer = ForgotPasswordSerializer(data=request.data)
@@ -127,6 +137,8 @@ class ForgotPasswordView(APIView):
 
 class VerifyForgotPasswordView(APIView):
 
+    throttle_classes = [ChangePasswordThrottle]
+
     def post(self, request):
 
         serializer = VerifyForgotPasswordSerilizer(data=request.data)
@@ -140,6 +152,8 @@ class VerifyForgotPasswordView(APIView):
         
         
 class ResetPasswordView(APIView):
+
+    throttle_classes = [ChangePasswordThrottle]
 
     def post(self, request):
 
@@ -189,6 +203,7 @@ class LogoutView(APIView):
 class ProfileView(RetrieveAPIView):
 
     permission_classes=[IsAuthenticated]
+    throttle_classes = [ProfileViewThrottle]
     serializer_class = ProfileSerializer
     
     def get_object(self):
@@ -213,6 +228,7 @@ class ProfileView(RetrieveAPIView):
 class ProfileUpdateView(UpdateAPIView):
 
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UpdateProfileThrottle]
     serializer_class = [ProfileSerializer]
 
     def get_object(self):
@@ -223,6 +239,9 @@ class ProfileUpdateView(UpdateAPIView):
         user = self.get_object()
 
         cache.delete(f'profile:{user.id}')  
+
+
+
 
 
 
