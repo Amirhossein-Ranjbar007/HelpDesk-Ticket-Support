@@ -4,7 +4,7 @@ from rest_framework import status
 from .models import User
 from .serializers import (RgeisterationSerializer,VerifyRegisteratonSerializer,OtpLoginSerializer,
     OtpLoginVerifySerializer, ForgotPasswordSerializer, VerifyForgotPasswordSerilizer,
-    ResetPasswordSerializer, LogoutSerializer)
+    ResetPasswordSerializer, LogoutSerializer, ProfileSerializer)
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.core.cache import cache
 from services.utils import send_sms, verify_otp
@@ -14,6 +14,7 @@ from django.contrib.auth.password_validation import validate_password
 from services.jwt import get_tokens_for_user
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework.generics import RetrieveAPIView, UpdateAPIView
 
 
 class RegisterView(APIView):
@@ -185,7 +186,43 @@ class LogoutView(APIView):
             return Response({"error": 'Invalid or expired token!'}, status=status.HTTP_404_NOT_FOUND)
 
 
+class ProfileView(RetrieveAPIView):
 
+    permission_classes=[IsAuthenticated]
+    serializer_class = ProfileSerializer
+    
+    def get_object(self):
+        return self.request.user
+
+    def retrieve(self, request, *args, **kwargs):
+        user = self.get_object()
+
+        cache_key = f'profile:{user.id}'
+
+        cache_data = cache.get(cache_key)
+        if cache_data is not None:
+            return Response(cache_data)
+
+        serializer = self.get_serializer(user)
+        data = serializer.data
+        cache.set(cache_key, data, timeout=300)
+
+        return Response(data)
+
+
+class ProfileUpdateView(UpdateAPIView):
+
+    permission_classes = [IsAuthenticated]
+    serializer_class = [ProfileSerializer]
+
+    def get_object(self):
+        return self.request.user
+
+    def perform_update(self, serializer):
+        serializer.save()
+        user = self.get_object()
+
+        cache.delete(f'profile:{user.id}')  
 
 
 

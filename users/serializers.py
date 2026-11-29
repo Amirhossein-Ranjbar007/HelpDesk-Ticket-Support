@@ -116,4 +116,15 @@ class ResetPasswordSerializer(serializers.Serializer):
 class LogoutSerializer(serializers.Serializer):
 
     refresh_token = serializers.CharField()
-    
+
+
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = ['phone', 'username', 'email', 'first_name', 'last_name',
+             'role', 'date_joined', 'updated']
+
+        read_only_fields = ['role', 'date_joined', 'updated']
