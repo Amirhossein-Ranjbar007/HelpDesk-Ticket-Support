@@ -40,6 +40,7 @@ INSTALLED_APPS = [
 
     # apps:
     'users.apps.UsersConfig',
+    'tickets.apps.TicketsConfig',
 
     # JWT:
     'rest_framework_simplejwt',
