@@ -40,3 +40,16 @@ class Ticket(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     closed_at = models.DateTimeField(auto_now=True)
+
+
+
+class Attachment(models.Model):
+
+    ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE(), related_name='ticket')
+    uploaded_by = models.ForeignKey(User, on_delete=models.CASCADE(), related_name='user')
+    file = models.ImageField(upload_to='attachment_ticket')
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+
+
+
