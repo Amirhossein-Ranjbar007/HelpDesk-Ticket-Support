@@ -52,7 +52,7 @@ class Ticket(models.Model):
     status = models.CharField(max_length=20, choices=TicketStatus.choices, default=TicketStatus.OPEN)
     priority = models.CharField(max_length=10, choices=TicketPriority.choices, default=TicketPriority.LOW)
     created_by = models.ForeignKey(User, on_delete=models.CASCADE(), related_name='created')
-    assigned_at = models.ForeignKey(User,  on_delete=models.CASCADE(), related_name='assigned')
+    assigned_at = models.ForeignKey(User,  on_delete=models.CASCADE(), related_name='assigned', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     closed_at = models.DateTimeField(auto_now=True)
