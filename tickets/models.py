@@ -1,10 +1,25 @@
 from django.db import models
 from users.models import User
 
+
+
+
+class CategoryType(models.TextChoices):
+
+    TECHNICAL = 'technical', 'Technical'
+    ACCOUNTS = 'account', 'Account'
+    PAYMENTS = 'payment', 'Payment'
+    COMPLAINS_REPORT = 'complain', 'Complain'
+    REQUEST = 'request', 'Request'
+    GENERAL = 'general', 'General'
+
+
+
+
 class Category(models.Model):
 
     name = models.CharField(max_length=100)
-    description = models.TextField()
+    type = models.CharField(max_length=17, choices=CategoryType.choices, default=CategoryType.GENERAL)
     is_active = models.BooleanField(default=True)
 
 
@@ -33,6 +48,7 @@ class Ticket(models.Model):
 
     title = models.CharField(max_length=75)
     description = models.TextField()
+    Category = models.ForeignKey(Category, on_delete=models.CASCADE(), related_name='category')
     status = models.CharField(max_length=20, choices=TicketStatus.choices, default=TicketStatus.OPEN)
     priority = models.CharField(max_length=10, choices=TicketPriority.choices, default=TicketPriority.LOW)
     created_by = models.ForeignKey(User, on_delete=models.CASCADE(), related_name='created')
