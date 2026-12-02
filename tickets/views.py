@@ -3,12 +3,14 @@ from rest_framework.response import Response
 from rest_framework import status
 from .models import Ticket
 from .serializers import (CreateTicketSerializer, TicketListSerializer,TicketDetailSerializer,
-    TicketUpdateSerializer)
+    TicketUpdateSerializer, AssignedTicketSerializer, TicketStatusSerializer)
 from rest_framework.permissions import IsAuthenticated,IsAdminUser
 from rest_framework.generics import ListAPIView
 from rest_framework.filters import OrderingFilter,SearchFilter
 from .pagination import ListTicketPagination
 from rest_framework.throttling import UserRateThrottle
+from django.shortcuts import get_object_or_404
+
 
 
 
@@ -42,7 +44,7 @@ class TicketListView(ListAPIView):
         user = self.request.user
 
         if user.role == 'customer':
-            return Ticket.objects.filter(created_by=user)
+            return Ticket.objects.filter.(created_by=user)
         elif user.role == 'agent':
             return Ticket.objects.filter(assigned_to=user)
         elif user.role == 'admin':
@@ -55,18 +57,18 @@ class TicketDetailView(APIView):
     permission_classes = [IsAuthenticated]
     throttle_classes = [UserRateThrottle]
 
-    def get(self, request):
+    def get(self, request, id):
 
         user = request.user
 
         if user.role == 'customer':
-            tickets = Ticket.objects.filter(created_by=user)
+            tickets = get_object_or_404(Ticket, pk=id, created_by=user)
 
         elif user.role == 'agent':
-            tickets = Ticket.objects.filter(assigned_to=user)
+            tickets = tickets = get_object_or_404(Ticket, pk=id, assigned_to=user)
 
         elif user.role == 'admin':
-            tickets = Ticket.objects.all()
+            tickets = tickets = get_object_or_404(Ticket, pk=id)
 
         else:
             return Response({'error': 'permission denied!'}, status=status.HTTP_403_FORBIDDEN)
@@ -100,6 +102,62 @@ class TicketUpdateView(APIView):
 
 
         
+class TicketAssignedView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+
+    def patch(self, request, ticket_id):
+        user = request.user
+
+        if user.role != 'admin':
+            return Response({'error': "you don't have access to this page!"},
+                status=status.HTTP_403_FORBIDDEN)
+
+        
+        serializer = AssignedTicketSerializer(data=request.data)
+
+        if serializer.is_valid():
+
+            data = serializer.validated_data
+            ticket = get_object_or_404(Ticket, pk=ticket_id)
+            ticket.assigned_at = data['agent_id']
+            ticket.save()
+            return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+
+
+class TicketStatusView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, ticket_id):
+
+        user = request.user
+
+        if user.role not in ['agent', 'admin']:
+            return Response({'error': 'you are not allowed for that'}, status=status.HTTP_403_FORBIDDEN)
+
+        ticket = get_object_or_404(Ticket, pk=ticket_id)
+        serializer = TicketStatusSerializer(data=request.data, context={'ticket': ticket})
+
+        if serializer.is_valid():
+
+            if user.role == 'agent':
+                if ticket.status == 'closed':
+                    return Response({'error': 'this ticket is closed'}, status=status.HTTP_404_NOT_FOUND)
+                ticket.status = serializer.validated_data['status']
+                ticket.save()
+                return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+
+            if user.role == 'admin':
+                ticket.status = serializer.validated_data['status']
+                ticket.save()
+                return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+                
+
 
 
 
@@ -114,12 +172,6 @@ class TicketUpdateView(APIView):
 
 
         
-
-
-
-
-
-
 
 
 

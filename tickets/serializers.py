@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import Ticket, Category
+from users.models import User
 
 
 
@@ -49,5 +50,43 @@ class TicketUpdateSerializer(serializers.ModelSerializer):
         
         read_only_fields = ['assigned_to', 'priority',
             'status', 'created_at']
+
+
+
+
+class AssignedTicketSerializer(serializers.Serializer):
+
+    agent_id = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(role='agent'))
+
+
+
+status_transition = {
+    'open': ['in_progress'],
+    'in_progress': ['waiting_for_customer', 'resolved'],
+    'waiting_for_customers': ['in_progress', 'resolved'],
+    'resolved': ['closed', 'in_progress'],
+    'closed': [],
+}
+
+
+class TicketStatusSerializer(serializers.Serializer):
+
+    status = serializers.ChoiceField(choices=Ticket.status.choices)
+
+    def validate_status(self, value):
+        ticket = self.context['ticket']
+
+        current_status = ticket.status
+
+        allowed_statuses = status_transition[current_status]
+
+        if value in allowed_statuses:
+            return value
+
+        else:
+            raise serializers.ValidationError('you can not apply this changes!')
+
+
+
 
 
