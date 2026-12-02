@@ -2,7 +2,8 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from .models import Ticket
-from .serializers import CreateTicketSerializer, TicketListSerializer,TicketDetailSerializer
+from .serializers import (CreateTicketSerializer, TicketListSerializer,TicketDetailSerializer,
+    TicketUpdateSerializer)
 from rest_framework.permissions import IsAuthenticated,IsAdminUser
 from rest_framework.generics import ListAPIView
 from rest_framework.filters import OrderingFilter,SearchFilter
@@ -76,8 +77,28 @@ class TicketDetailView(APIView):
 
 
 
+class TicketUpdateView(APIView):
+    permission_classes = [IsAuthenticated]
 
-        
+    def patch(self, request, id):
+
+        user = request.user
+
+        if user.role != 'customer':
+            return Response({'error': 'only customers has access to this page!'}, 
+                            status=status.HTTP_403_FORBIDDEN)
+
+        ticket = Ticket.objects.filter(pk=id)
+
+        serializer = TicketUpdateSerializer(instance=ticket, data=request.data)
+
+        if serializer.is_valid():
+            serializer.save()
+
+            return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+        return Response(serializer.error, status=status.HTTP_400_BAD_REQUEST)
+
+
         
 
 

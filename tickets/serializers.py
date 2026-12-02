@@ -33,12 +33,21 @@ class TicketDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Ticket
-        fields = ['id', 'title', 'description', 'category', 'created_by', 'assigned_to', 'priority',
+        fields = ['title', 'description', 'category', 'created_by', 'assigned_to', 'priority',
             'status', 'created_at','updated_at']
 
 
 
+class TicketUpdateSerializer(serializers.ModelSerializer):
 
+    class Meta:
 
+        model = Ticket
+
+        fields = ['title', 'description', 'category', 'created_by', 'assigned_to', 'priority',
+            'status', 'created_at']
+        
+        read_only_fields = ['assigned_to', 'priority',
+            'status', 'created_at']
 
 
