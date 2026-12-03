@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Ticket, Category
+from .models import Ticket, Category, Attachment
 from users.models import User
 
 
@@ -85,6 +85,21 @@ class TicketStatusSerializer(serializers.Serializer):
 
         else:
             raise serializers.ValidationError('you can not apply this changes!')
+
+
+
+
+class AddAttachmentSerializer(serializers.ModelSerializer):
+
+    ticket = serializers.PrimaryKeyRelatedField()
+
+    class Meta:
+        model = Attachment
+        fields = []
+    
+
+
+
 
 
 
